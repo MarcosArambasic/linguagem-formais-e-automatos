@@ -1,7 +1,7 @@
 /*
 ==================================================
 Analisador Sintatico Recursivo Descendente
-Modelo baseado exatamente nas aulas
+VERSAO MELHORADA
 ==================================================
 */
 
@@ -16,32 +16,34 @@ char lookahead;
 int erro = 0;
 
 /* ============================================== */
-
+//Pega o próximo símbolo
 void nextChar()
 {
     pos++;
     lookahead = entrada[pos];
+
+    // Ignora espaços
+    while (lookahead == ' ') {
+        pos++;
+        lookahead = entrada[pos];
+    }
 }
 
 /* ============================================== */
-
+//Função match - valida se símbolo é valido
 int match(char t)
 {
     if (lookahead == t) {
-
         nextChar();
         return 1;
     }
-
     return 0;
 }
 
 /* ============================================== */
-
+//Função para tratar os erros
 void trataErro(char msg[])
 {
-    int i;
-
     if (erro)
         return;
 
@@ -52,7 +54,7 @@ void trataErro(char msg[])
 
     printf("\n%s\n", entrada);
 
-    for (i = 0; i < pos; i++)
+    for (int i = 0; i < pos; i++)
         printf(" ");
 
     printf("^\n");
@@ -63,167 +65,145 @@ void trataErro(char msg[])
         printf("Token encontrado: '%c'\n", lookahead);
 }
 
-
+/* ============================================== */
+//Pré-execução das funções dos símbolos não-terminais
 int E();
 int R();
-
 int T();
 int S();
-
 int F();
-
 int N();
 
 /* ============================================== */
-
+//Função não-terminal E
 int E()
 {
-    if (T() && R())
-        return 1;
-    else
-        return 0;
+    if (!T()) return 0;
+    if (!R()) return 0;
+    return 1;
 }
 
 /* ============================================== */
-
+//Função não-terminal R
 int R()
 {
     if (lookahead == '+') {
+        match('+');
 
-        if (match('+') &&
-            T() &&
-            R())
-
-            return 1;
-
-        else
+        if (!T()) {
+            trataErro("Esperado termo apos '+'");
             return 0;
+        }
+
+        return R();
     }
 
     else if (lookahead == '-') {
+        match('-');
 
-        if (match('-') &&
-            T() &&
-            R())
-
-            return 1;
-
-        else
+        if (!T()) {
+            trataErro("Esperado termo apos '-'");
             return 0;
+        }
+
+        return R();
     }
 
-    else {
-
-        return 1;
-    }
+    return 1; // epsilon
 }
 
 /* ============================================== */
-
+//Função não-terminal T
 int T()
 {
-    if (F() && S())
-        return 1;
-    else
-        return 0;
+    if (!F()) return 0;
+    if (!S()) return 0;
+    return 1;
 }
 
 /* ============================================== */
-
+//Função não-terminal S
 int S()
 {
     if (lookahead == '*') {
+        match('*');
 
-        if (match('*') &&
-            F() &&
-            S())
-
-            return 1;
-
-        else
+        if (!F()) {
+            trataErro("Esperado fator apos '*'");
             return 0;
+        }
+
+        return S();
     }
 
     else if (lookahead == '/') {
+        match('/');
 
-        if (match('/') &&
-            F() &&
-            S())
-
-            return 1;
-
-        else
+        if (!F()) {
+            trataErro("Esperado fator apos '/'");
             return 0;
+        }
+
+        return S();
     }
 
-    else {
-
-        return 1;
-    }
+    return 1; // epsilon
 }
 
 /* ============================================== */
-
+//Função não-terminal F
 int F()
 {
     if (lookahead == '(') {
 
-        if (match('(') &&
-            E() &&
-            match(')'))
+        match('(');
 
-            return 1;
+        if (!E())
+            return 0;
 
-        else {
-
+        if (!match(')')) {
             trataErro("')' esperado");
             return 0;
         }
+
+        return 1;
     }
 
     else if (lookahead == '-') {
 
-        if (match('-') &&
-            F())
+        match('-');
 
-            return 1;
-
-        else {
-
-            trataErro("Expressao invalida");
+        if (!F()) {
+            trataErro("Expressao apos '-' invalida");
             return 0;
         }
+
+        return 1;
     }
 
-    else {
-
-        return N();
-    }
+    return N();
 }
 
 /* ============================================== */
-
+//Função não-terminal N
 int N()
 {
     if (isdigit(lookahead)) {
 
         while (isdigit(lookahead)) {
-
             nextChar();
         }
 
         return 1;
     }
 
-    else {
-
-        trataErro("Numero esperado");
-        return 0;
-    }
+    trataErro("Numero esperado");
+    return 0;
 }
 
 /* ============================================== */
-
+//Função main para ler a expressão do arquivo entrada.txt e validação da expressão
+    //IMPORTANTE - Código válido para entrada de apenas uma expressão
 int main()
 {
     FILE *arq;
@@ -231,34 +211,34 @@ int main()
     arq = fopen("entrada.txt", "r");
 
     if (arq == NULL) {
-
         printf("Erro ao abrir entrada.txt\n");
         return 1;
     }
 
     fgets(entrada, 1000, arq);
-
     fclose(arq);
 
     entrada[strcspn(entrada, "\n")] = '\0';
 
     lookahead = entrada[0];
 
+    // Ignora espaços iniciais
+    while (lookahead == ' ') {
+        pos++;
+        lookahead = entrada[pos];
+    }
+
     printf("=================================\n");
     printf("ANALISADOR SINTATICO\n");
     printf("=================================\n");
 
-    printf("\nExpressao lida:\n");
-    printf("%s\n", entrada);
+    printf("\nExpressao lida:\n%s\n", entrada);
 
     printf("\nResultado:\n");
 
     if (E() && lookahead == '\0' && !erro) {
-
         printf("\nEXPRESSAO VALIDA\n");
-
     } else {
-
         if (!erro)
             trataErro("Expressao invalida");
 
