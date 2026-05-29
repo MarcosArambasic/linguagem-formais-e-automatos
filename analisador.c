@@ -1,7 +1,12 @@
 /*
 ==================================================
-Analisador Sintatico Recursivo Descendente
-VERSAO MELHORADA
+Analisador Sintatico Recursivo Descendente baseado em Aula
+
+GRUPO:
+NOME: Arthur Silva Santana          - RA: 10420550
+NOME: Daniel Monteiro Malacarne     - RA: 10420454
+NOME: Marcos Arambasic R. da Silva  - RA: 10443260
+NOME: Murillo Sakamoto              - RA: 10426242
 ==================================================
 */
 
